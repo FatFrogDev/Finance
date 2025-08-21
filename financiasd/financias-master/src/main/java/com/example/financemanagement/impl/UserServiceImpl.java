@@ -9,6 +9,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.io.Console;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -18,7 +20,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
 
-    @Autowired
+    @Autowired  
     public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper) {
         this.userRepository = userRepository;
         this.modelMapper = modelMapper;
@@ -34,12 +36,18 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO createUser(UserDTO userDTO) {
-        if (userRepository.findByEmail(userDTO.getEmail()) !=null) {
-            throw new CustomException("Email already exists");
+        if (userRepository.findByEmail(userDTO.getEmail()).isPresent()) {
+            throw new CustomException("Email " + userDTO.getEmail() + " is already linked to an account.");
         }
+        System.out.println("USUARIO NO REGISTRADO, OK");
         User user = modelMapper.map(userDTO, User.class);
-        user = userRepository.save(user);
-        return modelMapper.map(user, UserDTO.class);
+        System.out.println("Model mapeado, ok");
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        System.out.println(user);
+        User userSaved = userRepository.save(user);
+        System.out.println("Usuario guardado, ok");
+        return modelMapper.map(userSaved, UserDTO.class);
     }
 
 
